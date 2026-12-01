@@ -1,7 +1,8 @@
-const C="fluentdaily-v1";
+const C="fluentdaily-v2";
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./","./index.html","./manifest.webmanifest","./icon-192.png"])))});
-self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 self.addEventListener("fetch",e=>{
-  if(e.request.method!=="GET")return;
+  const u=e.request.url;
+  if(e.request.method!=="GET"||/huggingface|hf\.co|\.onnx|\.wasm|\.bin/.test(u))return;
   e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request).then(h=>h||caches.match("./index.html"))));
 });
