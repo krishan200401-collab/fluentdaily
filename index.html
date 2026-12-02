@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FluentDaily</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6b5a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FluentDaily">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;500;600&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+:root{--bg:#eef4f5;--card:#fff;--ink:#12262b;--mute:#587076;--acc:#0e7490;--accInk:#fff;--line:#d5e2e5;--ok:#15803d;--bad:#b91c1c;--okbg:#dcfce7;--badbg:#fee2e2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d171a;--card:#15242a;--ink:#e6f1f3;--mute:#93a9ae;--acc:#22b8cf;--accInk:#04222a;--line:#243a41;--ok:#4ade80;--bad:#f87171;--okbg:#123524;--badbg:#3d1a1a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d171a;--card:#15242a;--ink:#e6f1f3;--mute:#93a9ae;--acc:#22b8cf;--accInk:#04222a;--line:#243a41;--ok:#4ade80;--bad:#f87171;--okbg:#123524;--badbg:#3d1a1a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,sans-serif;font-size:18px;line-height:1.5}
+.serif{font-family:Fraunces,Georgia,serif;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.btn{border-radius:14px;padding:12px 16px;font-weight:600;min-height:48px;font-size:16px;cursor:pointer}
+.pri{background:var(--acc);color:var(--accInk);border:0}
+.sec{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.mute{color:var(--mute)}
+.ok{background:var(--okbg);color:var(--ok);border-radius:8px;padding:1px 6px}
+.bad{background:var(--badbg);color:var(--bad);border-radius:8px;padding:1px 6px;cursor:pointer}
+.btn{transition:transform .12s}.btn:active,button.card:active{transform:scale(.96)}
+.wob{display:inline-block;animation:wob 2.4s ease-in-out infinite}@keyframes wob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(12deg) scale(1.15)}}
+.pop{animation:popin .45s cubic-bezier(.3,1.6,.5,1)}@keyframes popin{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.t1{background:color-mix(in srgb,#0ea5e9 16%,var(--card))}.t2{background:color-mix(in srgb,#f59e0b 18%,var(--card))}.t3{background:color-mix(in srgb,#ec4899 15%,var(--card))}
+.hl{background:color-mix(in srgb,#f59e0b 38%,transparent);border-radius:6px}
+@media (prefers-reduced-motion:reduce){.wob,.pop{animation:none}}
+.space-y-4>*{animation:rise .55s both cubic-bezier(.2,.8,.2,1)}.space-y-4>*:nth-child(2){animation-delay:.06s}.space-y-4>*:nth-child(3){animation-delay:.12s}.space-y-4>*:nth-child(4){animation-delay:.18s}.space-y-4>*:nth-child(5){animation-delay:.24s}.space-y-4>*:nth-child(n+6){animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (hover:hover){button.card:hover{transform:translateY(-3px)}}
+button.card{transition:transform .2s}
+.ico{width:48px;height:48px;border-radius:16px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);display:flex;align-items:center;justify-content:center;flex:none;transition:transform .3s}
+button.card:hover .ico{transform:rotate(-8deg) scale(1.1)}
+.flick{animation:flick 1.6s ease-in-out infinite;transform-origin:50% 90%}@keyframes flick{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.15) rotate(4deg)}}
+.navi{display:inline-flex;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.eq{display:inline-flex;gap:3px;align-items:center;height:22px}.eq i{width:4px;height:100%;background:var(--acc);border-radius:4px;animation:eq .9s ease-in-out infinite}.eq i:nth-child(2){animation-delay:.15s}.eq i:nth-child(3){animation-delay:.3s}.eq i:nth-child(4){animation-delay:.45s}@keyframes eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+.mic:not(.on){animation:breathe 3s ease-in-out infinite}@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.space-y-4>*,.flick,.mic:not(.on),.eq i{animation:none!important}}
+.tick{animation:tickin .12s linear}@keyframes tickin{from{transform:translateY(-22px);opacity:.3}to{transform:none;opacity:1}}
+.mic{width:104px;height:104px;border-radius:50%;background:var(--acc);color:var(--accInk);border:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.mic.on{animation:pulse 1.3s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--acc)}70%{box-shadow:0 0 0 26px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.mic.on{animation:none;outline:6px solid var(--acc)}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#f6f6f3;--card:#fff;--ink:#181816;--mute:#6c6c66;--acc:#2f6b5a;--accInk:#fff;--line:#e6e5df;--ok:#1b7f4a;--bad:#b42318;--okbg:#e3f4ea;--badbg:#fdeae7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1011;--card:#17181a;--ink:#ececea;--mute:#8e9094;--acc:#7cc9ad;--accInk:#0b1713;--line:#26282b;--ok:#6fdca0;--bad:#ff8f84;--okbg:#14301f;--badbg:#3a1a17}}
+:root[data-theme="dark"]{--bg:#0f1011;--card:#17181a;--ink:#ececea;--mute:#8e9094;--acc:#7cc9ad;--accInk:#0b1713;--line:#26282b;--ok:#6fdca0;--bad:#ff8f84;--okbg:#14301f;--badbg:#3a1a17}
+body{font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.serif{font-family:Newsreader,Georgia,serif;font-weight:500;letter-spacing:-.01em}
+.card{border-radius:16px;box-shadow:0 1px 2px rgba(0,0,0,.05);padding:18px;transition:box-shadow .25s,transform .2s}
+.btn{border-radius:12px;font-weight:500;font-size:15px;min-height:46px;transition:transform .12s,background .2s,border-color .2s}
+.sec{background:var(--card)}.sec:hover{border-color:var(--acc)}
+.ico{border-radius:12px}
+@media (hover:hover){button.card:hover{box-shadow:0 8px 24px rgba(0,0,0,.08)}}
+button.card .mute svg{transition:transform .25s}button.card:hover .mute svg{transform:translateX(4px)}
+nav{background:color-mix(in srgb,var(--card) 85%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+circle[stroke-dasharray]{animation:ringin 1.2s cubic-bezier(.2,.8,.2,1)}@keyframes ringin{from{stroke-dashoffset:327}}
+div[title]{transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.8,.2,1) both}@keyframes grow{from{transform:scaleY(0)}}
+.reel{position:relative;overflow:hidden}
+.band{position:absolute;left:0;right:0;top:50%;height:64px;margin-top:-32px;border-top:1px solid var(--acc);border-bottom:1px solid var(--acc);pointer-events:none;opacity:.6}
+.row{display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;font-weight:500;padding:0 10px;line-height:1.25}
+@media (prefers-reduced-motion:reduce){circle[stroke-dasharray],div[title]{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef,useMemo}=React;
+const W=[
+["lucid","/ˈluːsɪd/","adjective","clear and easy to understand","She gave a lucid explanation of the plan."],
+["meticulous","/məˈtɪkjələs/","adjective","very careful about small details","He is meticulous about checking his work."],
+["candid","/ˈkændɪd/","adjective","honest and direct","I appreciate your candid feedback."],
+["eloquent","/ˈɛləkwənt/","adjective","speaking in a fluent, persuasive way","Her eloquent speech moved the crowd."],
+["pragmatic","/præɡˈmætɪk/","adjective","focused on what works in practice","We need a pragmatic solution."],
+["resilient","/rɪˈzɪliənt/","adjective","able to recover quickly from difficulty","Resilient people learn from setbacks."],
+["ambiguous","/æmˈbɪɡjuəs/","adjective","open to more than one meaning","The email was ambiguous, so I asked again."],
+["concise","/kənˈsaɪs/","adjective","short and clear, with no extra words","Keep your answer concise."],
+["diligent","/ˈdɪlɪdʒənt/","adjective","showing steady, careful effort","A diligent student reviews daily."],
+["tenacious","/təˈneɪʃəs/","adjective","refusing to give up","She is tenacious in negotiations."],
+["nuance","/ˈnjuːɑːns/","noun","a small but important difference","Tone adds nuance to every sentence."],
+["scrutinize","/ˈskruːtənaɪz/","verb","to examine very closely","Please scrutinize the contract first."],
+["empathy","/ˈɛmpəθi/","noun","understanding how another person feels","Good leaders listen with empathy."],
+["inevitable","/ɪnˈɛvɪtəbl/","adjective","certain to happen","Some delays are inevitable."],
+["profound","/prəˈfaʊnd/","adjective","deep and meaningful","The book had a profound effect on me."],
+["versatile","/ˈvɜːrsətaɪl/","adjective","able to adapt to many uses","He is a versatile team member."],
+["coherent","/koʊˈhɪərənt/","adjective","logical and well organized","Give a coherent answer in interviews."],
+["mitigate","/ˈmɪtɪɡeɪt/","verb","to make something less severe","We can mitigate the risk with planning."],
+["ubiquitous","/juːˈbɪkwɪtəs/","adjective","found everywhere","Smartphones are ubiquitous today."],
+["spontaneous","/spɒnˈteɪniəs/","adjective","done without planning","It was a spontaneous decision."],
+["reluctant","/rɪˈlʌktənt/","adjective","unwilling and hesitant","He was reluctant to speak first."],
+["substantial","/səbˈstænʃəl/","adjective","large in amount or importance","She made a substantial improvement."],
+["deliberate","/dɪˈlɪbərət/","adjective","done on purpose, with care","Use deliberate pauses when you speak."],
+["adept","/əˈdɛpt/","adjective","very skilled at something","She is adept at handling questions."],
+["integrity","/ɪnˈtɛɡrəti/","noun","being honest and having strong principles","He is known for his integrity."],
+["perceptive","/pərˈsɛptɪv/","adjective","quick to notice and understand","That was a perceptive question."],
+["conundrum","/kəˈnʌndrəm/","noun","a confusing problem","We face a real conundrum."],
+["streamline","/ˈstriːmlaɪn/","verb","to make a process simpler and faster","Let’s streamline the approval steps."],
+["articulate","/ɑːrˈtɪkjələt/","adjective","able to express ideas clearly","An articulate speaker is easy to follow."],
+["initiative","/ɪˈnɪʃətɪv/","noun","the ability to act without being told","She took the initiative on the project."]
+].map(a=>({w:a[0],p:a[1],pos:a[2],m:a[3],e:a[4]}));
+const T=[
+{n:"Tongue twister",x:"She sells seashells by the seashore."},
+{n:"Tongue twister",x:"Peter Piper picked a peck of pickled peppers."},
+{n:"Short passage",x:"Good communication starts with listening. When you speak clearly and calmly, people understand you more easily and trust what you say."},
+{n:"Short passage",x:"Today I would like to share a candid update. Our team worked diligently, and the results were better than we expected."}
+];
+const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch{return d}};
+const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const dk=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const dn=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const enVoices=()=>[];let VN="";
+const sents=t=>(t.match(/[^.!?]+[.!?]*/g)||[t]).map(s=>s.trim()).filter(Boolean);
+const PACK={};let PACKN=0,VURL="",AU=null;
+fetch("audio-pack.json").then(r=>r.ok?r.json():{}).then(j=>{Object.assign(PACK,j);PACKN=Object.keys(j).length;window.dispatchEvent(new Event("vp"))}).catch(()=>{});
+const stopSay=()=>{if(AU){AU.stop=true;if(AU.a)AU.a.pause();AU=null}};
+const note=v=>window.dispatchEvent(new CustomEvent("kk-busy",{detail:v}));
+const mem=new Map();
+const clip=async p=>{
+  if(PACK["n|"+p])return PACK["n|"+p];
+  if(mem.has(p))return mem.get(p);
+  if(!VURL)throw new Error("no server");
+  const r=await fetch(VURL.replace(/\/+$/,"")+"/tts?text="+encodeURIComponent(p));
+  if(!r.ok)throw new Error("server");
+  const u=URL.createObjectURL(await r.blob());mem.set(p,u);return u};
+const say=(t,r=.95,cb)=>{stopSay();const ps=sents(t),q={stop:false};AU=q;
+  const run=async i=>{if(q.stop)return;if(i>=ps.length){if(cb)cb(-1);return}
+    if(cb)cb(i);const bt=setTimeout(()=>note("Preparing voice"),250);
+    ps.slice(i+1,i+3).forEach(p=>clip(p).catch(()=>{}));
+    let u;try{u=await clip(ps[i])}catch{clearTimeout(bt);note(VURL?"Voice unavailable. Check your connection.":"Add your voice server link on the Today screen.");setTimeout(()=>note(false),3500);if(cb)cb(-1);return}
+    clearTimeout(bt);note(false);if(q.stop)return;
+    const a=new Audio(u);a.playbackRate=r<.8?.75:1;q.a=a;a.onended=()=>setTimeout(()=>run(i+1),80);a.onerror=()=>run(i+1);a.play().catch(()=>{})};
+  run(0)};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const norm=s=>s.toLowerCase().replace(/’/g,"'").replace(/[^a-z' ]/g," ").split(/\s+/).filter(Boolean);
+
+function pick(learned){
+  const L=new Set(learned),s=(dn()*5)%W.length,o=[];
+  for(let i=0;i<W.length&&o.length<5;i++){const w=W[(s+i)%W.length].w;if(!L.has(w))o.push(w)}
+  return o;
+}
+function compare(target,spoken){
+  const a=norm(target),b=norm(spoken),n=a.length,m=b.length;
+  const d=Array.from({length:n+1},()=>Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)d[i][j]=a[i]===b[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+  const hit=Array(n).fill(false);let i=0,j=0;
+  while(i<n&&j<m){if(a[i]===b[j]){hit[i]=true;i++;j++}else if(d[i+1][j]>=d[i][j+1])i++;else j++}
+  return{words:target.split(/\s+/).map((w,k)=>({w,ok:hit[k]})),acc:Math.round(100*hit.filter(Boolean).length/n),count:m};
+}
+function tip(acc,wpm,missed){
+  if(acc>=90&&wpm>=100&&wpm<=170)return"Excellent. Try it again with more expression and natural pauses.";
+  if(wpm>170)return"You are rushing. Slow down and finish each word clearly.";
+  if(wpm&&wpm<90)return"Good care, but a bit slow. Aim for 110 to 160 words per minute.";
+  if(acc<60)return"Slow down and say it in short chunks. Tap a red word to hear it, then try again.";
+  return missed?"Close. Tap “"+missed+"” to hear it, then say the full line again.":"Nice work. Repeat once more to lock it in.";
+}
+
+function App(){
+  const [S,setS]=useState(()=>{
+    const s=rd("fd",{learned:[],days:[],heard:{},tests:{},scores:[],set:null,theme:null,mic:false});
+    if(!s.set||s.set.d!==dk())s.set={d:dk(),w:pick(s.learned)};
+    return s;
+  });
+  const [tab,setTab]=useState("today");
+  const [vs,setVs]=useState(enVoices());
+  VN=S.voice||"";VURL=S.vurl||"";
+  const [busy,setBusy]=useState(false);
+  useEffect(()=>{const f=e=>setBusy(e.detail);window.addEventListener("kk-busy",f);return()=>window.removeEventListener("kk-busy",f)},[]);
+  useEffect(()=>{if(!S.kk)return;const t=setTimeout(()=>{if(window.loadKokoro&&!window.KK.ready)window.loadKokoro(()=>{})},2500);return()=>clearTimeout(t)},[]);
+  useEffect(()=>{const f=()=>{if(!window.KKON)return;S.set.w.forEach(w=>{const o=W.find(x=>x.w===w);[o.w,...sents(o.w+". "+o.e)].forEach(t=>window.kkGet(t,false).catch(()=>{}))})};window.addEventListener("kk-ready",f);if(window.KK&&window.KK.ready)f();return()=>window.removeEventListener("kk-ready",f)},[S.kk,S.set.w.join()]);
+  useEffect(()=>{const f=()=>setVs(enVoices());try{speechSynthesis.onvoiceschanged=f}catch{}f()},[]);
+  useEffect(()=>{wr("fd",S)},[S]);
+  useEffect(()=>{if(S.theme)document.documentElement.dataset.theme=S.theme},[S.theme]);
+  const up=f=>setS(p=>f({...p}));
+  const today=dk(),words=S.set.w;
+  const tasks=[
+    ["Learn today’s words",words.length>0&&words.every(w=>S.learned.includes(w))],
+    ["Listen to each word",words.length>0&&(S.heard[today]||[]).length>=words.length],
+    ["Take a speech test",!!(S.tests[today]||{}).done],
+    ["Score 70% or more",!!(S.tests[today]||{}).good]
+  ];
+  const done=tasks.filter(t=>t[1]).length;
+  useEffect(()=>{if(done>0&&!S.days.includes(today))up(p=>({...p,days:[...p.days,today]}))},[done]);
+  const streak=useMemo(()=>{
+    let c=0,d=new Date();if(!S.days.includes(dk(d)))d.setDate(d.getDate()-1);
+    while(S.days.includes(dk(d))){c++;d.setDate(d.getDate()-1)}return c;
+  },[S.days]);
+  const dark=document.documentElement.dataset.theme==="dark"||(!S.theme&&matchMedia("(prefers-color-scheme: dark)").matches);
+  const nav=[["today","Today","home"],["words","Words","words"],["read","Read","book"],["topic","Topic","shuffle"],["speak","Speak","mic"]];
+  return(
+  <div className="max-w-xl mx-auto px-4 pt-5 pb-28">
+    <div className="flex justify-between items-center mb-4">
+      <div className="flex items-center gap-2.5"><svg width="28" height="28" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="var(--acc)"/><g fill="var(--accInk)"><rect x="120" y="200" width="44" height="112" rx="22"/><rect x="198" y="140" width="44" height="232" rx="22"/><rect x="276" y="170" width="44" height="172" rx="22"/><rect x="354" y="220" width="44" height="72" rx="22"/></g></svg><span className="serif text-2xl">FluentDaily</span></div>
+      <button className="btn sec" aria-label="Toggle dark mode" onClick={()=>up(p=>({...p,theme:dark?"light":"dark"}))}><I n={dark?"sun":"moon"} s={20}/></button>
+    </div>
+    {tab==="today"&&<Today {...{S,up,vs,streak,tasks,done,setTab}}/>}
+    {tab==="words"&&<Words {...{S,up,words,today}}/>}
+    {tab==="read"&&<Read {...{S,up,today,words}}/>}
+    {tab==="topic"&&<Topic {...{S,up,words}}/>}
+    {tab==="speak"&&<Speak {...{S,up,today}}/>}
+    {busy&&<div className="pop card inline-flex items-center gap-2" style={{position:"fixed",bottom:"calc(76px + env(safe-area-inset-bottom,0px))",left:0,right:0,margin:"0 auto",width:"fit-content",zIndex:20,padding:"8px 14px",fontSize:14}}><Eq/>{typeof busy==="string"?busy:"Preparing voice"}</div>}
+    <nav>{nav.map(([k,l,ic])=><button key={k} onClick={()=>setTab(k)} aria-current={tab===k} className="btn flex-1 max-w-[200px] flex flex-col items-center gap-0.5" style={{background:"none",border:0,color:tab===k?"var(--acc)":"var(--mute)",borderTop:tab===k?"3px solid var(--acc)":"3px solid transparent",borderRadius:0,fontSize:13}}><span className="navi" style={{transform:tab===k?"translateY(-2px) scale(1.18)":"none"}}><I n={ic} s={22}/></span>{l}</button>)}</nav>
+  </div>);
+}
+
+function Today({S,up,vs,streak,tasks,done,setTab}){
+  const h=new Date().getHours(),g=h<12?"Good morning":h<18?"Good afternoon":"Good evening";
+  const C=2*Math.PI*52,xp=S.learned.length*10+S.scores.length*5+(S.talks||[]).length*10,lv=Math.floor(xp/50)+1,[ks,setKs]=useState(window.KK&&window.KK.ready?"Natural voice is ready.":"");
+  useEffect(()=>{const f=()=>setKs(Date.now());window.addEventListener("vp",f);return()=>window.removeEventListener("vp",f)},[]);
+  return(<div className="space-y-4">
+    <div className="card flex items-center gap-5">
+      <svg width="124" height="124" viewBox="0 0 124 124" role="img" aria-label={done+" of 4 tasks done"}>
+        <circle cx="62" cy="62" r="52" fill="none" stroke="var(--line)" strokeWidth="11"/>
+        <circle cx="62" cy="62" r="52" fill="none" stroke="var(--acc)" strokeWidth="11" strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C*(1-done/4)} transform="rotate(-90 62 62)" style={{transition:"stroke-dashoffset .6s"}}/>
+        <text x="62" y="70" textAnchor="middle" className="serif" fontSize="30" fill="var(--ink)">{done}/4</text>
+      </svg>
+      <div>
+        <div className="serif text-2xl leading-tight">{g}</div>
+        <div className="mt-1 font-bold flex items-center gap-1.5"><span className="flick inline-flex" style={{color:"#f59e0b"}}><I n="flame" s={20}/></span>{streak>0?streak+"-day streak":"Start your streak today"}</div><div className="mute text-base">Level {lv} · {xp} XP</div><div style={{height:8,borderRadius:99,background:"var(--line)",marginTop:6,overflow:"hidden"}}><div style={{height:"100%",width:(xp%50)*2+"%",background:"#f59e0b",transition:"width .6s"}}/></div>
+      </div>
+    </div>
+    <div className="card">
+      <div className="font-bold mb-2">Today’s tasks</div>
+      {tasks.map(([l,ok])=><div key={l} className="flex items-center gap-3 py-1.5"><span className={ok?"pop":""} style={{width:24,height:24,borderRadius:99,border:"2px solid "+(ok?"var(--ok)":"var(--line)"),background:ok?"var(--okbg)":"none",color:"var(--ok)",display:"inline-flex",alignItems:"center",justifyContent:"center"}}>{ok?<I n="check" s={14}/>:null}</span><span style={{textDecoration:ok?"line-through":"none",color:ok?"var(--mute)":"var(--ink)"}}>{l}</span></div>)}
+    </div>
+    <Tile icon="words" t="Word of the Day" d="5 new words with sound and examples" go={()=>setTab("words")}/>
+    <Tile icon="mic" t="Speech Test" d="Say it and get your accuracy and pace" go={()=>setTab("speak")}/>
+    <Tile icon="book" t="Read Aloud" d="Today’s short article, with your words in bold" go={()=>setTab("read")}/>
+    <Tile icon="shuffle" t="Random Topic" d="Spin a topic and speak about it" go={()=>setTab("topic")}/>
+    <div className="card"><div className="font-bold flex items-center gap-2"><I n="vol" s={20}/>Voice</div>
+      <div className="mute text-base mt-1">{PACKN?PACKN+" pre-made clips ready. ":"No pre-made voice pack found. "}{S.vurl?"Voice server link saved.":"Add your voice server link to hear any new text."}</div>
+      <input className="card w-full mt-2" placeholder="Voice server link (https://...workers.dev)" value={S.vurl||""} onChange={e=>up(p=>({...p,vurl:e.target.value.trim()}))} style={{color:"var(--ink)"}}/>
+      <button className="btn pri w-full mt-2" onClick={()=>say("Hello! Let’s practice English together.")}>Test voice</button></div>
+    <div className="mute text-center text-base">Articulation, Power Phrases and Progress come next.</div>
+  </div>);
+}
+
+function Words({S,up,words,today}){
+  const [v,setV]=useState("today"),[q,setQ]=useState(""),[b,setB]=useState("");
+  const heard=w=>up(p=>{const h=p.heard[today]||[];return h.includes(w)?p:{...p,heard:{...p.heard,[today]:[...h,w]}}});
+  const learn=w=>{setB(w+" learned, +10 XP");setTimeout(()=>setB(""),1700);up(p=>p.learned.includes(w)?p:{...p,learned:[...p.learned,w]})};
+  const list=S.learned.filter(w=>w.includes(q.toLowerCase()));
+  return(<div className="space-y-4">
+    {b&&<div className="pop card" style={{position:"fixed",top:"28%",left:0,right:0,margin:"0 auto",width:"fit-content",zIndex:20,fontWeight:700,border:"2px solid var(--acc)"}}><span className="inline-flex items-center gap-2"><I n="spark" s={20}/>{b}</span></div>}
+    <div className="flex gap-2">{[["today","Today"],["mine","My words ("+S.learned.length+")"]].map(([k,l])=><button key={k} className={"btn flex-1 "+(v===k?"pri":"sec")} onClick={()=>setV(k)}>{l}</button>)}</div>
+    {v==="today"&&(words.length?words:[]).map(w=>{
+      const o=W.find(x=>x.w===w),L=S.learned.includes(w);
+      return(<div key={w} className="card">
+        <div className="flex items-baseline justify-between"><div className="serif text-3xl">{o.w}</div><div className="mute text-base">{o.pos}</div></div>
+        <div className="mute">{o.p}</div>
+        <p className="mt-2">{o.m}</p>
+        <p className="mute italic mt-1">“{o.e}”</p>
+        <div className="flex gap-2 mt-3">
+          <button className="btn sec flex-1 inline-flex items-center justify-center gap-2" onClick={()=>{say(o.w+". "+o.e);heard(w)}}><I n="vol" s={18}/>Listen</button>
+          <button className={"btn flex-1 inline-flex items-center justify-center gap-2 "+(L?"sec":"pri")} disabled={L} onClick={()=>learn(w)}>{L?<><I n="check" s={18}/>Learned</>:"Mark as learned"}</button>
+        </div></div>)})}
+    {v==="today"&&!words.length&&<div className="card">You have learned every word in the built-in list. New words will be added soon.</div>}
+    {v==="mine"&&<>
+      <input className="card w-full" placeholder="Search your words" value={q} onChange={e=>setQ(e.target.value)} style={{color:"var(--ink)"}}/>
+      {!list.length&&<div className="card mute">{S.learned.length?"No match.":"Words you mark as learned appear here."}</div>}
+      {list.map(w=>{const o=W.find(x=>x.w===w);return<button key={w} className="card w-full text-left" onClick={()=>say(o.w)}><span className="serif text-xl">{o.w}</span> <span className="mute text-base">{o.pos}</span><div className="mute text-base">{o.m}</div></button>})}
+    </>}
+  </div>);
+}
+
+function Speak({S,up,today,fixed}){
+  const [i,setI]=useState(0),[ph,setPh]=useState("idle"),[res,setRes]=useState(null),[msg,setMsg]=useState("");
+  const rec=useRef(null),txt=useRef(""),t0=useRef(0),tg=fixed?{n:"Passage",x:fixed}:T[i];
+  useEffect(()=>{if(!window.KKON||!window.kkGet)return;const f=()=>sents(tg.x).flatMap(chunks).forEach(c=>window.kkGet(c,false).catch(()=>{}));f();window.addEventListener("kk-ready",f);return()=>window.removeEventListener("kk-ready",f)},[tg.x]);
+  const finish=()=>{
+    const el=Math.max(Date.now()-t0.current,2000)/60000;
+    if(!norm(txt.current).length){setPh("idle");setMsg("We did not hear anything. Check your microphone and try again.");return}
+    const r=compare(tg.x,txt.current),wpm=Math.round(r.count/el),miss=r.words.find(x=>!x.ok);
+    r.wpm=wpm;r.tip=tip(r.acc,wpm,miss&&miss.w.replace(/[^\w']/g,""));
+    setRes(r);setPh("done");
+    up(p=>({...p,scores:[...p.scores,{d:today,acc:r.acc,wpm}],tests:{...p.tests,[today]:{done:true,good:r.acc>=70||(p.tests[today]||{}).good}}}));
+  };
+  const start=()=>{
+    setMsg("");setRes(null);txt.current="";
+    const r=new SR();r.lang="en-US";r.continuous=true;r.interimResults=true;rec.current=r;
+    r.onresult=e=>{let s="";for(let k=0;k<e.results.length;k++)s+=e.results[k][0].transcript+" ";txt.current=s};
+    r.onerror=e=>{rec.current=null;setPh("idle");setMsg(e.error==="not-allowed"?"Microphone access is blocked. Allow it in your browser’s site settings, then try again.":e.error==="network"?"Speech recognition needs an internet connection. Reconnect and try again.":e.error==="no-speech"?"We did not hear anything. Try again closer to the microphone.":"Something went wrong ("+e.error+"). Please try again.")};
+    r.onend=()=>{if(rec.current){rec.current=null;finish()}};
+    t0.current=Date.now();up(p=>({...p,mic:true}));setPh("on");
+    try{r.start()}catch{setPh("idle")}
+  };
+  const stop=()=>{if(rec.current)rec.current.stop()};
+  const pick2=k=>{setI(k);setRes(null);setPh("idle");setMsg("")};
+  const week=[...Array(7)].map((_,k)=>{const d=new Date();d.setDate(d.getDate()-6+k);const key=dk(d),s=S.scores.filter(x=>x.d===key);return{l:"SMTWTFS"[d.getDay()],a:s.length?Math.round(s.reduce((a,b)=>a+b.acc,0)/s.length):null}});
+  const avg=S.scores.length?Math.round(S.scores.reduce((a,b)=>a+b.acc,0)/S.scores.length):null;
+  if(!SR)return<div className="card"><div className="font-bold mb-1">Voice recognition is not available</div>This browser does not support speech recognition. Open FluentDaily in Chrome on Android or desktop for the Speech Test. You can still use Listen on the Words screen.</div>;
+  return(<div className="space-y-4">
+    {!fixed&&<select className="card w-full" value={i} onChange={e=>pick2(+e.target.value)} aria-label="Choose text" style={{color:"var(--ink)"}}>{T.map((t,k)=><option key={k} value={k}>{t.n}: {t.x.slice(0,28)}…</option>)}</select>}
+    <div className="card">
+      <div className="serif text-2xl leading-snug">{res?res.words.map((x,k)=><span key={k}>{x.ok?<span className="ok">{x.w}</span>:<span className="bad" onClick={()=>say(x.w.replace(/[^\w']/g,""),.8)}>{x.w}</span>}{" "}</span>):tg.x}</div>
+      <div className="flex gap-2 mt-3">
+        <button className="btn sec flex-1 inline-flex items-center justify-center gap-2" onClick={()=>say(tg.x)}><I n="vol" s={18}/>Listen</button>
+        <button className="btn sec flex-1 inline-flex items-center justify-center gap-2" onClick={()=>say(tg.x,.6)}><I n="timer" s={18}/>Slowly</button>
+      </div>
+    </div>
+    {!S.mic&&ph==="idle"&&<div className="card mute text-base">FluentDaily uses your microphone only to hear you read the text above. Your browser will ask permission the first time. Audio is processed by your browser’s speech service and is not saved by this app.</div>}
+    <div className="flex flex-col items-center gap-2 py-2">
+      <button className={"mic "+(ph==="on"?"on":"")} onClick={ph==="on"?stop:start} aria-label={ph==="on"?"Stop recording":"Start recording"}>
+        {ph==="on"?<svg width="38" height="38" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></svg>:<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>}
+      </button>
+      <div className="mute text-base">{ph==="on"?"Listening… tap to finish":S.mic?"Tap to read the text aloud":"Tap to allow the microphone and start"}</div>
+      {msg&&<div role="alert" className="text-base text-center" style={{color:"var(--bad)"}}>{msg}</div>}
+    </div>
+    {res&&<div className="card">
+      <div className="flex justify-around text-center">
+        <div><div className="serif text-4xl pop" style={{color:res.acc>=70?"var(--ok)":"var(--ink)"}}>{res.acc}%</div><div className="mute text-base">accuracy</div></div>
+        <div><div className="serif text-4xl">{res.wpm}</div><div className="mute text-base">words per minute</div></div>
+      </div>
+      <p className="mt-3">{res.tip}</p>
+      <div className="mute text-base">Green words were heard correctly. Red words were missed; tap one to hear it.</div>
+    </div>}
+    <div className="card">
+      <div className="flex justify-between"><div className="font-bold">This week</div><div className="mute text-base">{avg!==null?"Average "+avg+"%":"No tests yet"}</div></div>
+      <div className="flex items-end justify-between gap-2 mt-3" style={{height:110}}>
+        {week.map((d,k)=><div key={k} className="flex-1 flex flex-col items-center justify-end h-full">
+          <div title={d.a!==null?d.a+"%":"No test"} style={{width:"100%",maxWidth:28,height:d.a!==null?Math.max(d.a*0.8,6):4,background:d.a!==null?"var(--acc)":"var(--line)",borderRadius:8}}/>
+          <div className="mute text-sm mt-1">{d.l}</div></div>)}
+      </div>
+    </div>
+  </div>);
+}
+const P={
+home:`<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>`,
+words:`<path d="M21 14h-5"/><path d="M16 16v-3.5a2.5 2.5 0 0 1 5 0V16"/><path d="M4.5 13h6"/><path d="m3 16 4.5-9 4.5 9"/>`,
+book:`<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>`,
+mic:`<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>`,
+vol:`<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>`,
+flame:`<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>`,
+check:`<path d="M20 6 9 17l-5-5"/>`,
+sun:`<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>`,
+moon:`<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>`,
+play:`<polygon points="6 3 20 12 6 21 6 3"/>`,
+stop:`<rect width="14" height="14" x="5" y="5" rx="2"/>`,
+timer:`<path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/>`,
+spark:`<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>`,
+chev:`<path d="m9 18 6-6-6-6"/>`,
+shuffle:`<path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/>`};
+const I=({n,s=22})=><svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{__html:P[n]}}/>;
+const Eq=()=><span className="eq" aria-hidden="true"><i/><i/><i/><i/></span>;
+const Tile=({icon,t,d,go})=><button className="card flex items-center gap-4 w-full text-left" onClick={go}><span className="ico"><I n={icon} s={24}/></span><span className="flex-1"><div className="font-bold text-xl">{t}</div><div className="mute text-base">{d}</div></span><span className="mute"><I n="chev" s={20}/></span></button>;
+const RH=64;
+const TOPICS=["A place you would love to visit","Your favorite food and why","A skill everyone should learn","The best advice you ever received","Life in a big city or a small town","How technology changes friendships","A person who inspires you","Your ideal weekend","Why reading matters","A mistake that taught you something","The future of work","Your favorite festival","Does money buy happiness?","A teacher you remember","Your morning routine","What makes a good leader","A movie everyone should watch","Learning a new language","Why sleep is important","Your dream job","How to stay motivated","A memorable journey","Social media: good or bad?","Cooking at home or eating out","Your hometown","A hobby you enjoy","What makes a good friend","Working from home","A challenge you overcame","Your favorite season","Why teamwork matters","How to save money","The best way to learn","A gadget you cannot live without","Kindness in daily life","Your first day at work","Healthy habits","Managing your time","If you could meet anyone","Something you are proud of"];
+function Topic({S,up,words}){
+  const [ord]=useState(()=>[...TOPICS].sort(()=>Math.random()-.5));
+  const [strip,setStrip]=useState(()=>[ord[0],ord[1],ord[2]]),[y,setY]=useState(0),[spin,setSpin]=useState(false),nsr=useRef(null),[dur,setDur]=useState(60),[ph,setPh]=useState("idle"),[left,setLeft]=useState(0),[live,setLive]=useState(""),[res,setRes]=useState(null),[msg,setMsg]=useState("");
+  const rec=useRef(null),txt=useRef(""),t0=useRef(0),tm=useRef(null),n=ord.length,at=k=>ord[(pos+k+n)%n];
+  useEffect(()=>()=>{clearInterval(tm.current);if(rec.current){const r=rec.current;rec.current=null;try{r.abort()}catch{}}},[]);
+  const doSpin=()=>{if(spin||ph==="on")return;setRes(null);
+    const rnd=()=>TOPICS[Math.floor(Math.random()*TOPICS.length)],ns=[strip[0],strip[1],...Array.from({length:28},rnd),rnd(),rnd()];
+    nsr.current=ns;setStrip(ns);setY(0);setSpin(true);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>setY(-(ns.length-3)*RH)))};
+  const landed=()=>{if(!spin)return;const ns=nsr.current;setSpin(false);setStrip([ns[ns.length-3],ns[ns.length-2],ns[ns.length-1]]);setY(0)};
+  const finish=()=>{
+    clearInterval(tm.current);const s=txt.current,el=Math.max((Date.now()-t0.current)/60000,.05),ws=norm(s);
+    if(ws.length<3){setPh("idle");setMsg("We hardly heard anything. Check your microphone and try again.");return}
+    const fill=(s.toLowerCase().match(/\b(um+|uh+|erm|er|like|you know|i mean|basically|actually)\b/g)||[]).length,wpm=Math.round(ws.length/el),used=words.filter(w=>ws.includes(w));
+    const tp=wpm>170?"You spoke very fast. Slow down and pause between ideas.":wpm<90?"A little slow. Try to keep your ideas flowing at a steady pace.":fill>=5?"Many filler words. Pause quietly instead of saying um or like.":ws.length<40?"Try to say more. Give a reason and then an example.":"Good. Next time, open with your opinion, add a reason, then an example.";
+    setRes({n:ws.length,wpm,fill,used,u:new Set(ws).size,tp});setPh("done");
+    up(p=>({...p,talks:[...(p.talks||[]),{d:dk(),n:ws.length,wpm}]}));
+  };
+  const stop=()=>{if(rec.current)rec.current.stop()};
+  const start=()=>{
+    setMsg("");setRes(null);setLive("");txt.current="";
+    const r=new SR();r.lang="en-US";r.continuous=true;r.interimResults=true;rec.current=r;
+    r.onresult=e=>{let s="";for(let k=0;k<e.results.length;k++)s+=e.results[k][0].transcript+" ";txt.current=s;setLive(s.split(" ").slice(-14).join(" "))};
+    r.onerror=e=>{rec.current=null;clearInterval(tm.current);setPh("idle");setMsg(e.error==="not-allowed"?"Microphone access is blocked. Allow it in your browser’s site settings, then try again.":e.error==="network"?"Speech recognition needs an internet connection.":"Something went wrong ("+e.error+"). Please try again.")};
+    r.onend=()=>{if(rec.current){rec.current=null;finish()}};
+    t0.current=Date.now();setLeft(dur);setPh("on");up(p=>({...p,mic:true}));
+    tm.current=setInterval(()=>setLeft(l=>{if(l<=1){clearInterval(tm.current);setTimeout(stop,0);return 0}return l-1}),1000);
+    try{r.start()}catch{setPh("idle")}
+  };
+  if(!SR)return<div className="card"><div className="font-bold mb-1">Voice recognition is not available</div>This browser does not support speech recognition. Open FluentDaily in Chrome to use Random Topic.</div>;
+  const mk="linear-gradient(transparent,#000 30%,#000 70%,transparent)",mm=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+  return(<div className="space-y-4">
+    <div className="card text-center">
+      <div className="reel" style={{height:RH*3,maskImage:mk,WebkitMaskImage:mk}}><div className="band"/><div onTransitionEnd={landed} style={{transform:"translateY("+y+"px)",transition:spin?"transform 3.6s cubic-bezier(.1,.75,.2,1.04)":"none",filter:spin?"blur(.6px)":"none"}}>{strip.map((t,i)=><div key={i} className="row" style={{height:RH}}>{t}</div>)}</div>
+        
+        
+        
+      </div>
+      <button className="btn sec inline-flex items-center justify-center gap-2 mt-2" disabled={spin||ph==="on"} onClick={doSpin}><I n="shuffle" s={18}/>{spin?"Spinning":"Spin a new topic"}</button>
+    </div>
+    <div className="flex gap-2">{[[30,"30 sec"],[60,"1 min"],[120,"2 min"]].map(([d,l])=><button key={d} disabled={ph==="on"} className={"btn flex-1 "+(dur===d?"pri":"sec")} onClick={()=>setDur(d)}>{l}</button>)}</div>
+    {!S.mic&&ph==="idle"&&<div className="card mute text-base">FluentDaily uses your microphone only to hear you speak. Your browser will ask permission the first time. Audio is processed by your browser’s speech service and is not saved by this app.</div>}
+    <div className="flex flex-col items-center gap-2 py-2">
+      <button className={"mic "+(ph==="on"?"on":"")} disabled={spin} onClick={ph==="on"?stop:start} aria-label={ph==="on"?"Finish speaking":"Start speaking"}>
+        {ph==="on"?<I n="stop" s={38}/>:<I n="mic" s={44}/>}
+      </button>
+      {ph==="on"?<><div className="serif text-3xl">{mm}</div><div style={{width:"100%",maxWidth:260,height:6,borderRadius:9,background:"var(--line)",overflow:"hidden"}}><div style={{height:"100%",width:(left/dur*100)+"%",background:"var(--acc)",transition:"width 1s linear"}}/></div><div className="mute text-base text-center" style={{minHeight:48}}>{live}</div></>:<div className="mute text-base">Tap the mic and speak about the topic</div>}
+      {msg&&<div role="alert" className="text-base text-center" style={{color:"var(--bad)"}}>{msg}</div>}
+    </div>
+    {res&&<div className="card">
+      <div className="grid grid-cols-2 gap-3 text-center">
+        {[[res.n,"words spoken"],[res.wpm,"words per minute"],[res.fill,"filler words"],[res.u,"different words"]].map(([v,l])=><div key={l}><div className="serif text-3xl pop">{v}</div><div className="mute text-base">{l}</div></div>)}
+      </div>
+      <p className="mt-3">{res.tp}</p>
+      <div className="mute text-base mt-1">{res.used.length?"Today’s words you used: "+res.used.join(", "):"Try using one of today’s words next time."}</div>
+    </div>}
+    <div className="mute text-center text-base">Tip: state your opinion, give a reason, then share an example.</div>
+  </div>);
+}
+const A=[
+{t:"Why listening matters",x:"Good communication starts with listening. A candid conversation is only possible when both people feel heard. Instead of preparing your reply, try to be perceptive: notice the tone, the pauses and the small nuance behind each sentence. When someone is reluctant to speak, a little empathy goes a long way. Ask a concise question, then wait. You will be surprised how often the other person gives a lucid answer when they are not rushed. Listening well is a quiet skill, but it makes every conversation more coherent and builds trust over time."},
+{t:"Small habits, big progress",x:"Becoming fluent is not about one dramatic effort. It is about being diligent every day. Learn a few words, say them aloud, and use them in a real sentence. Some days will feel slow, and setbacks are inevitable, but resilient learners keep going. Be pragmatic: choose short sessions you can repeat, not long ones you will skip. Over time, the effort becomes substantial. You will notice that you are more articulate, more confident and more adept at expressing exactly what you mean."},
+{t:"Speaking in a meeting",x:"Meetings can feel stressful, but a clear plan helps. Start with your main point, then give two supporting details. Avoid ambiguous phrases that leave people guessing. If a process is slow, suggest how to streamline it. Use deliberate pauses so your ideas can land, and do not scrutinize every word as you speak. A versatile speaker adjusts to the room, whether it is a small team or a large group. End by summarizing the next steps. With practice, your message becomes eloquent."},
+{t:"Interview day",x:"Interviews reward preparation and integrity. Be meticulous about your research, but stay spontaneous when the questions change. If you face a conundrum, take a breath and think aloud. Show initiative by sharing an example where you solved a problem. Be tenacious, yet polite, and mitigate any nervousness by speaking slowly. Ubiquitous advice says smile, and it works. Most of all, be yourself: a profound answer comes from honest experience, not memorized lines. Afterward, send a short thank-you note."}
+];
+const INTS=["Cricket","Cooking","Cars","Music","Travel","Movies","Technology","Fitness","Business","Nature"];
+function Read({S,up,today,words}){
+  const day=dn(),n=A.length,sc=i=>words.filter(w=>A[i].x.toLowerCase().includes(w)).length*10-((i-day%n+n)%n);
+  const [idx,setIdx]=useState(()=>A.map((_,i)=>i).sort((a,b)=>sc(b)-sc(a))[0]);
+  const [custom,setCustom]=useState(null),[bg,setBg]=useState(false),[err,setErr]=useState(""),[tx,setTx]=useState(""),[cur,setCur]=useState(-1),a=custom?{t:"For you: "+custom.topic,x:custom.x}:A[idx],ss=sents(a.x),used=words.filter(w=>a.x.toLowerCase().includes(w));
+  const ints=S.interests||[];
+  const gen=async()=>{const tp=tx.trim()||ints[Math.floor(Math.random()*ints.length)]||"";
+    if(!tp){setErr("Pick an interest or type one first.");return}
+    if(!VURL){setErr("Add your voice server link on the Today screen first.");return}
+    setErr("");setBg(true);stopSay();
+    try{const r=await fetch(VURL.replace(/\/+$/,"")+"/article?topic="+encodeURIComponent(tp)+"&words="+encodeURIComponent(words.join(","))+"&level="+(S.level||"easy")+"&n="+Date.now());
+      if(!r.ok)throw new Error();const j=await r.json();if(!j.text)throw new Error();setCustom({topic:tp,x:j.text})}
+    catch{setErr("Could not write the article. Check your connection and your voice server link.")}
+    setBg(false)};
+  useEffect(()=>()=>stopSay(),[idx,custom]);
+  useEffect(()=>{if(!window.KKON||!window.kkGet)return;const f=()=>sents(a.x).flatMap(chunks).forEach(c=>window.kkGet(c,false).catch(()=>{}));f();window.addEventListener("kk-ready",f);return()=>window.removeEventListener("kk-ready",f)},[idx]);
+  return(<div className="space-y-4">
+    <div className="card">
+      <div className="font-bold">Write one for me</div>
+      <div className="mute text-base mt-1">Pick your interests. The article uses today’s words.</div>
+      <div className="flex flex-wrap gap-2 mt-3">{INTS.map(n=><button key={n} className={"btn "+(ints.includes(n)?"pri":"sec")} style={{minHeight:38,padding:"6px 12px"}} onClick={()=>up(p=>{const c=p.interests||[];return{...p,interests:c.includes(n)?c.filter(x=>x!==n):[...c,n]}})}>{n}</button>)}</div>
+      <input className="card w-full mt-3" placeholder="Or type your own interest" value={tx} onChange={e=>setTx(e.target.value)} style={{color:"var(--ink)"}}/>
+      <div className="flex gap-2 mt-3">{["easy","medium","hard"].map(l=><button key={l} className={"btn flex-1 "+((S.level||"easy")===l?"pri":"sec")} onClick={()=>up(p=>({...p,level:l}))}>{l[0].toUpperCase()+l.slice(1)}</button>)}</div>
+      <button className="btn pri w-full mt-3" disabled={bg} onClick={gen}>{bg?"Writing...":"Write an article for me"}</button>
+      {custom&&<button className="btn sec w-full mt-2" onClick={()=>setCustom(null)}>Back to built-in articles</button>}
+      {err&&<div role="alert" className="text-base mt-2" style={{color:"var(--bad)"}}>{err}</div>}
+    </div>
+    <div className="card"><div className="serif text-2xl flex items-center justify-between">{a.t}{cur>=0&&<Eq/>}</div>
+      <div className="mute text-base">{used.length?"Today’s words in this article: "+used.join(", "):"Read it aloud and enjoy the new vocabulary."}</div></div>
+    <div className="card"><p className="text-xl leading-relaxed">{ss.map((s,k)=><span key={k} className={cur===k?"hl":""}>{s.split(" ").map((w,j)=>{const b=words.includes(w.toLowerCase().replace(/[^a-z]/g,""));return<span key={j} style={b?{fontWeight:700,color:"var(--acc)"}:null}>{w} </span>})}</span>)}</p>
+      <div className="flex gap-2 mt-3">
+        <button className="btn pri flex-1 inline-flex items-center justify-center gap-2" onClick={()=>say(a.x,.95,setCur)}><I n="play" s={18}/>Listen</button>
+        <button className="btn sec flex-1 inline-flex items-center justify-center gap-2" onClick={()=>say(a.x,.65,setCur)}><I n="timer" s={18}/>Slow</button>
+        <button className="btn sec" aria-label="Stop" onClick={()=>{stopSay();setCur(-1)}}><I n="stop" s={18}/></button>
+      </div>
+      <button className="btn sec w-full mt-2" onClick={()=>setIdx((idx+1)%n)}>Another article</button></div>
+    <div className="serif text-xl">Now read it aloud</div>
+    <Speak key={idx+"-"+a.x.length} {...{S,up,today}} fixed={a.x}/>
+  </div>);
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+<script>if("serviceWorker"in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}</script>
+</body>
+</html>
